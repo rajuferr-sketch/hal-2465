@@ -1,0 +1,33 @@
+# This CITATION.cff file describes the Forge edition.
+# The underlying content payload originates from affaan-m/ECC (MIT);
+# preserve both citations when referencing this work.
+cff-version: 1.2.0
+message: >-
+  If this repository helps your work, please cite it using the
+  metadata below, and cite the upstream ECC project as well.
+title: ECC-Forge
+type: software
+authors:
+  - name: ECC-Forge Contributors
+repository-code: "https://github.com/your-username/ECC-Forge"
+abstract: >-
+  Curated, catalog-first edition of the ECC agent harness operating
+  system: 328 skills, 99 slash commands, 22 language rule stacks and
+  72 specialized agents for Claude Code, Codex, Cursor, Gemini CLI,
+  OpenCode and other coding agent harnesses, with machine-generated
+  content catalog and catalog-drift CI.
+keywords:
+  - ai-agents
+  - agent-harness
+  - claude-code
+  - skills
+  - hooks
+  - code-review
+  - tdd
+license: MIT
+preferred-citation:
+  type: software
+  title: "ECC — the agent harness operating system"
+  authors:
+    - name: Affaan Mustafa
+  repository-code: "https://github.com/affaan-m/ECC"

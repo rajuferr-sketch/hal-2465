@@ -1,0 +1,43 @@
+name: catalog-sync
+
+# The catalog is a generated artifact: content changes must ship an
+# updated CATALOG.md. This gate keeps the index forever fresh.
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "commands/**"
+      - "rules/**"
+      - "agents/**"
+      - "CATALOG.md"
+      - "scripts/generate-catalog.py"
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "commands/**"
+      - "rules/**"
+      - "agents/**"
+      - "CATALOG.md"
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install --quiet pyyaml
+      - name: Check catalog freshness
+        run: |
+          python3 scripts/generate-catalog.py --check
+      - name: Regenerate hint (does not run on failure above)
+        if: failure()
+        run: |
+          echo "::error::CATALOG.md is stale. Run 'make catalog' (or python3 scripts/generate-catalog.py) and commit the result."

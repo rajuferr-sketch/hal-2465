@@ -1,0 +1,49 @@
+name: Skill proposal
+description: Propose a new skill module for the ECC-Forge catalog
+labels: ["skill", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a skill. A skill lives at `skills/<name>/SKILL.md`
+        with YAML frontmatter (`name`, `description`) and, optionally,
+        references, examples and scripts. After your PR merges, run
+        `make catalog` so `CATALOG.md` stays fresh.
+  - type: input
+    id: skill-name
+    attributes:
+      label: Skill name
+      description: kebab-case directory name, e.g. `tdd-workflow`
+      placeholder: my-skill-name
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: When should the agent use this skill? Be concrete.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Proposed frontmatter description
+      description: One paragraph following the existing style — what it does and "Use when…".
+    validations:
+      required: true
+  - type: textarea
+    id: contents
+    attributes:
+      label: Skill outline
+      description: Section plan for SKILL.md (references, examples, scripts).
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I checked CATALOG.md for an existing skill covering this
+          required: true
+        - label: I will regenerate the catalog with `make catalog` in my PR
+          required: true

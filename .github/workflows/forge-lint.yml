@@ -1,0 +1,46 @@
+name: forge-lint
+
+# Structural linting: every YAML and JSON file in the repository must
+# parse. Keeps malformed frontmatter and broken config out of main.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install --quiet pyyaml
+      - name: Validate YAML
+        run: make validate-yaml
+      - name: Validate JSON
+        run: make validate-json
+      - name: Validate markdown links
+        run: make links
+      - name: Markdownlint Forge docs
+        run: npx --yes markdownlint-cli@0.50.0 README.md README.it-IT.md CATALOG.md CHANGELOG.md docs/UPSTREAM-FORK.md --config .markdownlint.json
+      - name: Validate CITATION.cff
+        run: |
+          pip install --quiet cffconvert
+          cffconvert --validate
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install --quiet pyyaml
+      - name: Catalog freshness
+        run: make catalog-check
