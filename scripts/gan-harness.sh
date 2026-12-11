@@ -76,9 +76,9 @@ extract_score() {
         exit
       }
     }
-    /Verdict:/ && /[Ss]core[[:space:]]*[:=]?[[:space:]]*[0-9]+[.][0-9]+/ {
+    /Verdict:/ && /[Ss]core[ \t\r]*[:=]?[ \t\r]*[0-9]+[.][0-9]+/ {
       verdict = $0
-      sub(/^.*[Ss]core[[:space:]]*[:=]?[[:space:]]*/, "", verdict)
+      sub(/^.*[Ss]core[ \t\r]*[:=]?[ \t\r]*/, "", verdict)
       if (match(verdict, /^[0-9]+[.][0-9]+/)) {
         verdict = substr(verdict, RSTART, RLENGTH)
       } else {
@@ -104,9 +104,9 @@ playwright_mcp_is_connected() {
   local heavy_check_mark
   status=$(NO_COLOR=1 claude mcp get playwright 2>/dev/null) || return 1
   status_value=$(printf '%s\n' "$status" | awk '
-    /^[[:space:]]*Status:[[:space:]]*/ {
-      sub(/^[[:space:]]*Status:[[:space:]]*/, "")
-      sub(/[[:space:]]*$/, "")
+    /^[ \t\r]*Status:[ \t\r]*/ {
+      sub(/^[ \t\r]*Status:[ \t\r]*/, "")
+      sub(/[ \t\r]*$/, "")
       print
       exit
     }
