@@ -110,7 +110,7 @@ extract_toml_value() {
     in_section && /^\[/ { in_section = 0 }
     in_section && $1 == key {
       line = $0
-      sub(/^[^=]*=[[:space:]]*"/, "", line)
+      sub(/^[^=]*=[ \t\r]*"/, "", line)
       sub(/".*$/, "", line)
       print line
       exit
