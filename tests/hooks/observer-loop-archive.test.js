@@ -59,10 +59,19 @@ function processExists(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
-    return true;
   } catch {
     return false;
   }
+  if (process.platform === 'linux') {
+    try {
+      const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+      const close = stat.lastIndexOf(')');
+      if (close !== -1 && stat[close + 2] === 'Z') return false;
+    } catch (error) {
+      return error.code !== 'ENOENT';
+    }
+  }
+  return true;
 }
 
 const repoRoot = path.resolve(__dirname, '..', '..');

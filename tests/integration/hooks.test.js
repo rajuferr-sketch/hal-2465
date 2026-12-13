@@ -535,6 +535,11 @@ async function runTests() {
       if (processAlive) {
         try {
           process.kill(sleeper.pid, 0);
+          if (process.platform === 'linux') {
+            const stat = fs.readFileSync(`/proc/${sleeper.pid}/stat`, 'utf8');
+            const close = stat.lastIndexOf(')');
+            if (close !== -1 && stat[close + 2] === 'Z') processAlive = false;
+          }
         } catch {
           processAlive = false;
         }

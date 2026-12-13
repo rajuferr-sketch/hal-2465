@@ -160,10 +160,25 @@ def test_cancelling_a_waiter_does_not_release_its_running_predecessor() -> None:
     asyncio.run(scenario())
 
 
+class DeferredFirstSubmitPool(ThreadPoolExecutor):
+    """Holds the first submitted job so the test controls worker entry."""
+
+    deferred: Future[Any] | None = None
+
+    def submit(
+        self, fn: Callable[..., _Result], /, *args: Any, **kwargs: Any
+    ) -> Future[_Result]:
+        if self.deferred is None:
+            deferred: Future[_Result] = Future()
+            self.deferred = deferred
+            return deferred
+        return super().submit(fn, *args, **kwargs)
+
+
 def test_cancellation_after_a_permit_is_granted_releases_it() -> None:
     async def scenario() -> None:
         loop = asyncio.get_running_loop()
-        pool = ObservedPool(loop)
+        pool = DeferredFirstSubmitPool(max_workers=2)
         loop.set_default_executor(pool)
         calls: list[str] = []
 
@@ -177,10 +192,12 @@ def test_cancellation_after_a_permit_is_granted_releases_it() -> None:
         started = asyncio.Event()
         first = asyncio.create_task(_run_started(agent, "cancelled", started))
         try:
-            # Resume at the first suspension: the free permit has been granted,
-            # but wrap_future has not yet resumed the run to submit a worker.
+            # The first executor submission is deferred, so the worker never
+            # starts. This hits "permit granted, worker not started" regardless
+            # of how the event loop orders the two resumptions.
             await started.wait()
-            assert pool.started == []
+            await asyncio.sleep(0)
+            assert pool.deferred is not None
             first.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await first
@@ -190,6 +207,8 @@ def test_cancellation_after_a_permit_is_granted_releases_it() -> None:
         finally:
             first.cancel()
             await asyncio.gather(first, return_exceptions=True)
+            if pool.deferred is not None:
+                pool.deferred.cancel()
         assert calls == ["next"]
 
     asyncio.run(scenario())

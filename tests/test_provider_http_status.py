@@ -2,6 +2,7 @@ from types import SimpleNamespace
 from typing import Any, NoReturn, TypeVar
 
 import anthropic
+import httpx2
 import openai
 import pytest
 
@@ -42,7 +43,8 @@ def status_error(
     provider_class: type[LLMProvider], status: int, message: str,
 ) -> anthropic.APIStatusError | openai.APIStatusError:
     sdk = anthropic if provider_class is ClaudeProvider else openai
-    response: Any = SimpleNamespace(status_code=status, request=SimpleNamespace(), headers={})
+    request = httpx2.Request("POST", "https://api.example.test/v1/messages")
+    response: Any = httpx2.Response(status, request=request, headers={})
     return sdk.APIStatusError(message, response=response, body={})
 
 

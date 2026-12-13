@@ -160,10 +160,19 @@ function processExists(pid) {
   }
   try {
     process.kill(pid, 0);
-    return true;
   } catch {
     return false;
   }
+  if (process.platform === 'linux') {
+    try {
+      const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+      const close = stat.lastIndexOf(')');
+      if (close !== -1 && stat[close + 2] === 'Z') return false;
+    } catch (error) {
+      return error.code !== 'ENOENT';
+    }
+  }
+  return true;
 }
 
 function waitForProcessExit(pid, timeoutMs = 2000) {

@@ -243,6 +243,16 @@ async function assertGone(pid) {
       if (error.code === 'ESRCH') return;
       throw error;
     }
+    if (process.platform === 'linux') {
+      try {
+        const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+        const close = stat.lastIndexOf(')');
+        if (close !== -1 && stat[close + 2] === 'Z') return;
+      } catch (error) {
+        if (error.code === 'ENOENT') return;
+        throw error;
+      }
+    }
     await new Promise(resolve => setTimeout(resolve, 20));
   }
   assert.fail(`owned fixture process ${pid} survived cleanup`);

@@ -18,17 +18,33 @@
  * Timers are unref'd, so the watchdog never keeps a finished hook alive.
  */
 
+const fs = require('fs');
+
 const DEFAULT_HARD_DEADLINE_MS = 330000;
 const PARENT_POLL_MS = 2000;
+
+function isZombie(pid) {
+  if (process.platform !== 'linux') return false;
+  try {
+    const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+    const close = stat.lastIndexOf(')');
+    return close !== -1 && stat[close + 2] === 'Z';
+  } catch (error) {
+    // The process vanished between the kill probe and this read.
+    return error.code === 'ENOENT';
+  }
+}
 
 function isProcessAlive(pid) {
   try {
     process.kill(pid, 0);
-    return true;
   } catch (error) {
     // EPERM: the process exists but belongs to someone else.
     return error.code === 'EPERM';
   }
+  // A zombie cannot run or hold the harness open, even when init has not
+  // reaped it yet (common in containers where PID 1 does not reap).
+  return !isZombie(pid);
 }
 
 function resolveDeadline(nowMs, env = process.env) {
